@@ -2,12 +2,10 @@
 import java.awt.image.BufferedImage;
 
 public class EdgeScorer {
-    private PuzzleData data;
     private int ukuran;
     private int[][] piksel;
 
     public EdgeScorer(PuzzleData data) {
-        this.data = data;
         this.ukuran = data.getUkuranTile();
 
         BufferedImage[] tiles = data.getTiles();

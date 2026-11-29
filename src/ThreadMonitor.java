@@ -1,5 +1,4 @@
 // Pemilik: Adi
-import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -45,8 +44,7 @@ public class ThreadMonitor {
     }
 
     public void simpanTimeline(String namaFile) {
-        new File("output").mkdirs();
-        try (PrintWriter csv = new PrintWriter("output/" + namaFile)) {
+        try (PrintWriter csv = new PrintWriter(FolderOutput.path(namaFile))) {
             csv.println("idThread,mulaiMs,selesaiMs");
             for (int t = 0; t < waktuMulai.length; t++) {
                 double mulai = (waktuMulai[t] - waktuNol) / 1000000.0;
