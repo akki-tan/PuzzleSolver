@@ -91,18 +91,20 @@ public class Solver {
             return papanAwal.clone();
         }
 
+        if (viewer != null) viewer.update(idThread, papanAwal, hitungSkor(papanAwal), "papan acak (awal)");
         int[] daftarJangkar = pilihDaftarJangkar(papanAwal, 4);
         double noise = (idThread == 0) ? 0.0 : 0.02;
         int[] papan = null;
         int skor = Integer.MAX_VALUE;
         for (int jangkar : daftarJangkar) {
-            int[] kandidat = bangunBebasDanPotong(jangkar, rand, noise);
+            int[] kandidat =bangunBebasDanPotong(jangkar, rand, noise, idThread);
             int s = hitungSkor(kandidat);
             if (papan == null || s < skor) {
                 skor = s;
                 papan = kandidat;
             }
         }
+        if (viewer != null) viewer.update(idThread, papan, skor, "susunan awal dari jangkar");
         int skorTerbaik = skor;
         int[] papanTerbaik = papan.clone();
 
@@ -191,6 +193,7 @@ public class Solver {
         if (pakaiBerbagi) {
             SharedBest.sync(hitungSkor(papanTerbaik), papanTerbaik);
         }
+        if (viewer != null) viewer.update(idThread, papanTerbaik, hitungSkor(papanTerbaik), "selesai");
         return papanTerbaik;
     }
 
@@ -212,7 +215,7 @@ public class Solver {
         return java.util.Arrays.copyOf(daftar, idx);
     }
 
-    private int[] bangunBebasDanPotong(int startTile, java.util.Random rand, double noise) {
+       private int[] bangunBebasDanPotong(int startTile, java.util.Random rand, double noise, int idThread) {
         int n = baris * kolom;
         int kelonggaran = 4;
         int maxTinggi = baris + kelonggaran;
@@ -235,6 +238,7 @@ public class Solver {
         double[][] cacheSkor = new double[H][W];
         int[][] cacheTile = new int[H][W];
         boolean[][] cacheValid = new boolean[H][W];
+        int langkahTampil = Math.max(1, n / 30);
 
         for (int terpasang = 1; terpasang < n; terpasang++) {
             int rMulai = maxR - maxTinggi + 1;
@@ -277,6 +281,9 @@ public class Solver {
             if (bestR > maxR) maxR = bestR;
             if (bestC < minC) minC = bestC;
             if (bestC > maxC) maxC = bestC;
+            if (viewer != null && terpasang % langkahTampil == 0) {
+                viewer.updateKanvas(idThread, kanvas, minR, maxR, minC, maxC);
+            }
 
             cacheValid[bestR - 1][bestC] = false;
             cacheValid[bestR + 1][bestC] = false;

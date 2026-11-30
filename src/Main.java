@@ -63,6 +63,7 @@ public class Main {
         Solver solver = new Solver(tabel, baris, kolom);
         ThreadMonitor monitor = new ThreadMonitor(jumlahThread);
         LiveViewer viewer = new LiveViewer(data, jumlahThread);
+        viewer.setJeda(40, 1000);
         viewer.tampilkan();
         solver.pasangPemantau(monitor, viewer);
 
@@ -72,15 +73,21 @@ public class Main {
         System.out.printf("Awal       -> skor: %d, benar: %.2f%%%n",
                 solver.hitungSkor(papanAcak), checker.persenTileBenar(papanAcak));
 
+        viewer.setKeterangan("Mode: tanpa berbagi");
         int[] hasilTanpaBerbagi = parallelSolver.runMultiStart(jumlahThread, jedaSync, false);
         System.out.printf("Tanpa bagi -> skor: %d, benar: %.2f%%%n",
                 solver.hitungSkor(hasilTanpaBerbagi), checker.persenTileBenar(hasilTanpaBerbagi));
         visualizer.saveImage(hasilTanpaBerbagi, data, FolderOutput.path("hasil_tanpa_berbagi.png"));
+        viewer.tandaiTerpilih(hasilTanpaBerbagi);
+        viewer.tungguLanjut("Lanjut ke mode berbagi");
 
+        viewer.setKeterangan("Mode: berbagi");
         int[] hasilBerbagi = parallelSolver.runMultiStart(jumlahThread, jedaSync, true);
         System.out.printf("Berbagi    -> skor: %d, benar: %.2f%%%n",
                 solver.hitungSkor(hasilBerbagi), checker.persenTileBenar(hasilBerbagi));
         visualizer.saveImage(hasilBerbagi, data, FolderOutput.path("hasil.png"));
+        viewer.tandaiTerpilih(hasilBerbagi);
+        viewer.tungguLanjut("Lanjut ke benchmark");
 
         monitor.cetakRingkasan();
         monitor.simpanCsv("thread_log.csv");
