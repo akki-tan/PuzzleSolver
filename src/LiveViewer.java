@@ -33,6 +33,11 @@ public class LiveViewer {
     private int terpilih = -1;
     private CountDownLatch gerbangLanjut;
     private volatile boolean ditutup = false;
+    private Timer pengatur;
+    private int[] jangkarKe;
+    private int[] jangkarDari;
+    private int[] jangkarDipilih;
+    private int[][] skorJangkar;
 
     public LiveViewer(PuzzleData data, int jumlahThread) {
         this.data = data;
@@ -40,6 +45,10 @@ public class LiveViewer {
         kanvasSalinan = new int[jumlahThread][][];
         tahapThread = new String[jumlahThread];
         skorThread = new int[jumlahThread];
+        jangkarKe = new int[jumlahThread];
+        jangkarDari = new int[jumlahThread];
+        jangkarDipilih = new int[jumlahThread];
+        skorJangkar = new int[jumlahThread][16];
     }
 
     // jeda (milidetik) supaya prosesnya terlihat: tiap potret kanvas, dan tiap pergantian tahap
@@ -52,6 +61,7 @@ public class LiveViewer {
     public synchronized void setKeterangan(String keterangan) {
         this.keterangan = keterangan;
         this.terpilih = -1;
+        Arrays.fill(jangkarDari, 0);
     }
 
     // tandai thread yang papannya sama dengan hasil akhir yang dipilih
@@ -87,6 +97,26 @@ public class LiveViewer {
         if (gerbangLanjut != null) gerbangLanjut.countDown();
     }
 
+    public synchronized void mulaiJangkar(int idThread, int ke, int dari) {
+        if (ke == 1) {
+            Arrays.fill(skorJangkar[idThread], 0);
+            jangkarDipilih[idThread] = 0;
+        }
+        jangkarKe[idThread] = ke;
+        jangkarDari[idThread] = dari;
+        tahapThread[idThread] = "mencoba jangkar ke-" + ke + " dari " + dari;
+    }
+
+    public synchronized void selesaiJangkar(int idThread, int ke, int skor) {
+        if (ke - 1 < skorJangkar[idThread].length) skorJangkar[idThread][ke - 1] = skor;
+        tahapThread[idThread] = "jangkar ke-" + ke + " selesai";
+    }
+
+    public synchronized void pilihJangkar(int idThread, int ke) {
+        jangkarDipilih[idThread] = ke;
+        tahapThread[idThread] = "memilih jangkar ke-" + ke + " (skor terkecil)";
+    }
+
     // dipanggil saat annealing, tanpa jeda
     public synchronized void update(int idThread, int[] papan, int skor) {
         papanSalinan[idThread] = papan.clone();
@@ -120,7 +150,7 @@ public class LiveViewer {
 
     private synchronized void simpanKanvas(int idThread, int[][] kanvas) {
         kanvasSalinan[idThread] = kanvas;
-        tahapThread[idThread] = "menumbuhkan susunan dari jangkar";
+        tahapThread[idThread] = "menumbuhkan susunan dari jangkar ke-" + jangkarKe[idThread] + " dari " + jangkarDari[idThread];
     }
 
     private void tidur(int milidetik) {
@@ -138,6 +168,19 @@ public class LiveViewer {
 
     public synchronized int ambilSkor(int idThread) {
         return skorThread[idThread];
+    }
+
+    public synchronized String teksLabel(int t, boolean dipilih) {
+        String tanda = dipilih ? "   >>> DIPILIH (skor terkecil)" : "";
+        String baris1 = "Thread " + t + " | " + ambilTahap(t) + " | skor: " + skorThread[t] + tanda;
+        if (jangkarDari[t] == 0) return "<html>" + baris1 + "</html>";
+        StringBuilder sb = new StringBuilder("Jangkar:");
+        for (int i = 1; i <= jangkarDari[t]; i++) {
+            int sk = (i - 1 < skorJangkar[t].length) ? skorJangkar[t][i - 1] : 0;
+            sb.append(i == 1 ? " " : " | ").append(i).append("=").append(sk == 0 ? "..." : String.valueOf(sk));
+            if (jangkarDipilih[t] == i) sb.append(" (DIPILIH)");
+        }
+        return "<html>" + baris1 + "<br>" + sb + "</html>";
     }
 
     public synchronized int ambilTerpilih() {
@@ -200,7 +243,16 @@ public class LiveViewer {
             jendela = jendelaBaru;
             jendelaBaru.setVisible(true);
 
-            new Timer(100, e -> gambarUlang()).start();
+            pengatur = new Timer(100, e -> gambarUlang());
+            pengatur.start();
+        });
+    }
+
+    // tutup jendela supaya program bisa berhenti sendiri
+    public void tutup() {
+        SwingUtilities.invokeLater(() -> {
+            if (pengatur != null) pengatur.stop();
+            if (jendela != null) jendela.dispose();
         });
     }
 
@@ -211,8 +263,7 @@ public class LiveViewer {
         labelTerbaik.setText(ambilKeterangan() + " | Skor terbaik antar thread: "
                 + (terbaik == Integer.MAX_VALUE ? "-" : terbaik));
         for (int t = 0; t < panel.length; t++) {
-            String tanda = (t == dipilih) ? "   >>> DIPILIH (skor terkecil)" : "";
-            labelThread[t].setText("Thread " + t + " | " + ambilTahap(t) + " | skor: " + ambilSkor(t) + tanda);
+            labelThread[t].setText(teksLabel(t, t == dipilih));
             panel[t].setBorder(t == dipilih ? BorderFactory.createLineBorder(new Color(0, 170, 0), 4) : null);
             panel[t].repaint();
         }

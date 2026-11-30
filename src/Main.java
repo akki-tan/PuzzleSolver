@@ -12,6 +12,7 @@ public class Main {
         int kolom = (args.length > 2) ? Integer.parseInt(args[2]) : 8;
         int jumlahThread = (args.length > 3) ? Integer.parseInt(args[3]) : 4;
         int jedaSync = (args.length > 4) ? Integer.parseInt(args[4]) : 500;
+        boolean tampilkanViewer = !(args.length > 5 && args[5].equals("tanpaviewer"));
         long seed = 42L;
 
         System.out.println("=== Demo Race Condition ===");
@@ -22,7 +23,7 @@ public class Main {
         File fileGambar = new File(pathGambar);
         if (!fileGambar.exists()) {
             System.out.println("File gambar tidak ditemukan: " + pathGambar);
-            System.out.println("Penggunaan: java -cp src Main <pathGambar> [baris] [kolom] [jumlahThread] [jedaSync]");
+            System.out.println("Penggunaan: java -cp src Main <pathGambar> [baris] [kolom] [jumlahThread] [jedaSync] [tanpaviewer]");
             return;
         }
 
@@ -61,37 +62,45 @@ public class Main {
         visualizer.saveImage(papanAcak, data, FolderOutput.path("acak.png"));
 
         Solver solver = new Solver(tabel, baris, kolom);
-        ThreadMonitor monitor = new ThreadMonitor(jumlahThread);
         LiveViewer viewer = new LiveViewer(data, jumlahThread);
-        viewer.setJeda(40, 1000);
-        viewer.tampilkan();
-        solver.pasangPemantau(monitor, viewer);
-
+        if (tampilkanViewer) {
+            viewer.setJeda(40, 1000);
+            viewer.tampilkan();
+        }
         ParallelSolver parallelSolver = new ParallelSolver(solver, data.getJumlahTile(), seed);
-        parallelSolver.pasangPemantau(monitor);
 
         System.out.printf("Awal       -> skor: %d, benar: %.2f%%%n",
                 solver.hitungSkor(papanAcak), checker.persenTileBenar(papanAcak));
 
+        ThreadMonitor monitorTanpaBerbagi = new ThreadMonitor(jumlahThread);
+        solver.pasangPemantau(monitorTanpaBerbagi, viewer);
+        parallelSolver.pasangPemantau(monitorTanpaBerbagi);
         viewer.setKeterangan("Mode: tanpa berbagi");
         int[] hasilTanpaBerbagi = parallelSolver.runMultiStart(jumlahThread, jedaSync, false);
         System.out.printf("Tanpa bagi -> skor: %d, benar: %.2f%%%n",
                 solver.hitungSkor(hasilTanpaBerbagi), checker.persenTileBenar(hasilTanpaBerbagi));
         visualizer.saveImage(hasilTanpaBerbagi, data, FolderOutput.path("hasil_tanpa_berbagi.png"));
+        monitorTanpaBerbagi.cetakRingkasan();
+        monitorTanpaBerbagi.simpanCsv("thread_log_tanpa_berbagi.csv");
+        monitorTanpaBerbagi.simpanTimeline("timeline_tanpa_berbagi.csv");
         viewer.tandaiTerpilih(hasilTanpaBerbagi);
         viewer.tungguLanjut("Lanjut ke mode berbagi");
 
+        ThreadMonitor monitorBerbagi = new ThreadMonitor(jumlahThread);
+        solver.pasangPemantau(monitorBerbagi, viewer);
+        parallelSolver.pasangPemantau(monitorBerbagi);
         viewer.setKeterangan("Mode: berbagi");
         int[] hasilBerbagi = parallelSolver.runMultiStart(jumlahThread, jedaSync, true);
         System.out.printf("Berbagi    -> skor: %d, benar: %.2f%%%n",
                 solver.hitungSkor(hasilBerbagi), checker.persenTileBenar(hasilBerbagi));
         visualizer.saveImage(hasilBerbagi, data, FolderOutput.path("hasil.png"));
+        monitorBerbagi.cetakRingkasan();
+        monitorBerbagi.simpanCsv("thread_log_berbagi.csv");
+        monitorBerbagi.simpanTimeline("timeline_berbagi.csv");
         viewer.tandaiTerpilih(hasilBerbagi);
         viewer.tungguLanjut("Lanjut ke benchmark");
 
-        monitor.cetakRingkasan();
-        monitor.simpanCsv("thread_log.csv");
-        monitor.simpanTimeline("timeline.csv");
+        viewer.tutup();
         System.out.println("\n=== Benchmark ===");
         Benchmark benchmark = new Benchmark(gambar);
         benchmark.measureSpeedup();

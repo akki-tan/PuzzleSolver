@@ -96,15 +96,20 @@ public class Solver {
         double noise = (idThread == 0) ? 0.0 : 0.02;
         int[] papan = null;
         int skor = Integer.MAX_VALUE;
-        for (int jangkar : daftarJangkar) {
-            int[] kandidat =bangunBebasDanPotong(jangkar, rand, noise, idThread);
+        int indeksTerpilih = 0;
+        for (int i = 0; i < daftarJangkar.length; i++) {
+            if (viewer != null) viewer.mulaiJangkar(idThread, i + 1, daftarJangkar.length);
+            int[] kandidat = bangunBebasDanPotong(daftarJangkar[i], rand, noise, idThread);
             int s = hitungSkor(kandidat);
+            if (viewer != null) viewer.selesaiJangkar(idThread, i + 1, s);
             if (papan == null || s < skor) {
                 skor = s;
                 papan = kandidat;
+                indeksTerpilih = i;
             }
         }
-        if (viewer != null) viewer.update(idThread, papan, skor, "susunan awal dari jangkar");
+        if (viewer != null) viewer.pilihJangkar(idThread, indeksTerpilih + 1);
+        if (viewer != null) viewer.update(idThread, papan, skor, "susunan awal dari jangkar ke-" + (indeksTerpilih + 1));;
         int skorTerbaik = skor;
         int[] papanTerbaik = papan.clone();
 
