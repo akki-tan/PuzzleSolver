@@ -3,11 +3,13 @@ public class SerialMatrixBuilder {
     private PuzzleData data;
     private EdgeScorer scorer;
 
+    // Siapkan data puzzle dan penghitung skor tepi untuk pembangun tabel serial
     public SerialMatrixBuilder(PuzzleData data, EdgeScorer scorer) {
         this.data = data;
         this.scorer = scorer;
     }
 
+    // Bangun tabel kecocokan kanan dan bawah secara berurutan (1 thread)
     public CompatibilityTable build() {
         int jumlahTile = data.getJumlahTile();
         CompatibilityTable tabel = new CompatibilityTable(jumlahTile);

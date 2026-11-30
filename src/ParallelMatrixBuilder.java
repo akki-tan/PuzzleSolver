@@ -5,11 +5,13 @@ public class ParallelMatrixBuilder {
     private CompatibilityTable tabel;
     private int jumlahThread;
 
+    // Siapkan data puzzle dan penghitung skor tepi untuk pembangun tabel paralel
     public ParallelMatrixBuilder(PuzzleData data, EdgeScorer scorer) {
         this.data = data;
         this.scorer = scorer;
     }
 
+    // Bagi baris ke beberapa thread paralel untuk mengisi CompatibilityTable
     public CompatibilityTable buildParallel(int jumlahThread) {
         this.jumlahThread = jumlahThread;
         tabel = new CompatibilityTable(data.getJumlahTile());
@@ -29,10 +31,12 @@ public class ParallelMatrixBuilder {
     class BarisThread extends Thread {
         int idThread;
 
+        // Tandai indeks thread pekerja untuk menentukan rentang barisnya
         BarisThread(int idThread) {
             this.idThread = idThread;
         }
 
+        // Hitung skor tepi untuk seluruh baris yang menjadi bagian thread ini
         @Override
         public void run() {
             int jumlahTile = data.getJumlahTile();

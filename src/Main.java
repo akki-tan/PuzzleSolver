@@ -6,6 +6,7 @@ import javax.imageio.ImageIO;
 
 public class Main {
 
+    // Titik masuk program: demo lock, pecah gambar, jalankan solver paralel, lalu benchmark
     public static void main(String[] args) {
         String pathGambar = (args.length > 0) ? args[0] : "input/gambar.png";
         int baris = (args.length > 1) ? Integer.parseInt(args[1]) : 8;

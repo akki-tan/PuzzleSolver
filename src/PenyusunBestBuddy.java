@@ -11,6 +11,7 @@ public class PenyusunBestBuddy {
     private final PenilaiPapan penilai;
     private final TabelKandidat kandidat;
 
+    // Siapkan penilai papan dan tabel kandidat untuk konstruksi awal 2D
     public PenyusunBestBuddy(PenilaiPapan penilai, TabelKandidat kandidat) {
         this.penilai = penilai;
         this.kandidat = kandidat;
@@ -235,6 +236,7 @@ public class PenyusunBestBuddy {
         return hasil;
     }
 
+    // Cari tile terbaik dan skor prioritas terendahnya (Paikin-Tal + Best-Buddy) untuk sel (r, c)
     private void cariTileTerbaikUntukSel(int[][] kanvas, boolean[] terpakai, int r, int c,
                                          int[][] cacheTile, double[][] cacheSkor) {
         int[][] kanan = penilai.getKanan();
@@ -313,6 +315,7 @@ public class PenyusunBestBuddy {
         cacheSkor[r][c] = skorSel;
     }
 
+    // Cek apakah sel (r, c) punya minimal satu tetangga yang sudah terisi
     private boolean punyaTetangga(int[][] kanvas, int r, int c) {
         return kanvas[r - 1][c] != -1
                 || kanvas[r + 1][c] != -1
@@ -320,6 +323,7 @@ public class PenyusunBestBuddy {
                 || kanvas[r][c + 1] != -1;
     }
 
+    // Tandai cache 4 sel tetangga agar dihitung ulang setelah sel (r, c) terisi
     private void tandaiCacheTetanggaBatal(boolean[][] cacheValid, int r, int c) {
         cacheValid[r - 1][c] = false;
         cacheValid[r + 1][c] = false;

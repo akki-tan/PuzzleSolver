@@ -10,6 +10,7 @@ public class PemolesPapan {
     private final TabelKandidat kandidat;
     private final PenyusunBestBuddy penyusun;
 
+    // Siapkan penilai, tabel kandidat, dan penyusun untuk tahap pemolesan akhir
     public PemolesPapan(PenilaiPapan penilai, TabelKandidat kandidat, PenyusunBestBuddy penyusun) {
         this.penilai = penilai;
         this.kandidat = kandidat;
@@ -26,6 +27,7 @@ public class PemolesPapan {
         return hasil;
     }
 
+    // Coba semua geseran melingkar (dr, dc) untuk meluruskan gambar yang offset
     private int[] cobaGeserSiklis(int[] papan) {
         int baris = penilai.getBaris();
         int kolom = penilai.getKolom();
@@ -53,6 +55,7 @@ public class PemolesPapan {
         return terbaik;
     }
 
+    // Lakukan hill-climbing tukar dua tile yang langsung menurunkan skor
     private void perbaikiLokal(int[] papan) {
         int baris = penilai.getBaris();
         int kolom = penilai.getKolom();
@@ -124,6 +127,7 @@ public class PemolesPapan {
         }
     }
 
+    // Cabut tile/blok dengan sambungan terburuk, geser papan jika aktif, lalu isi ulang
     private int[] perbaikiDenganPopDanGeser(int[] papan, boolean denganGeser) {
         int baris = penilai.getBaris();
         int kolom = penilai.getKolom();
@@ -204,6 +208,7 @@ public class PemolesPapan {
         return terbaik;
     }
 
+    // Geser tile yang tersisa sejauh (dr, dc) lalu tambal sel kosong memakai Best-Buddy
     private int[] isiUlangSetelahGeser(int[] papan, boolean[] dihapus, int dr, int dc) {
         int baris = penilai.getBaris();
         int kolom = penilai.getKolom();

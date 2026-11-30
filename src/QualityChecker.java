@@ -1,6 +1,7 @@
 // Pemilik: Kak Qim
 public class QualityChecker {
 
+    // Hitung persentase tile yang posisinya sudah tepat
     public double persenTileBenar(int[] papan) {
         if (papan == null || papan.length == 0) {
             return 0.0;
@@ -14,6 +15,7 @@ public class QualityChecker {
         return (jumlahBenar * 100.0) / papan.length;
     }
 
+    // Hitung persentase tile benar khusus bagian dalam (tanpa pinggiran)
     public double persenTileBenarDalam(int[] papan, int baris, int kolom) {
         int jumlahDalam = 0, jumlahBenar = 0;
         for (int p = 0; p < papan.length; p++) {

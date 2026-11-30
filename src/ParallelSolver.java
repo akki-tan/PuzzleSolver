@@ -5,16 +5,19 @@ public class ParallelSolver {
     private long seed;
     private ThreadMonitor monitor;
 
+    // Inisialisasi solver paralel dengan jumlah tile dan seed acak
     public ParallelSolver(Solver solver, int jumlahTile, long seed) {
         this.solver = solver;
         this.jumlahTile = jumlahTile;
         this.seed = seed;
     }
 
+    // Pasang pemantau untuk mencatat progres tiap thread
     public void pasangPemantau(ThreadMonitor monitor) {
         this.monitor = monitor;
     }
 
+    // Jalankan solver di banyak thread paralel lalu kembalikan papan skor terbaik
     public int[] runMultiStart(int jumlahThread, int jedaSync, boolean pakaiBerbagi) {
         if (jumlahThread <= 0) {
             return null;
@@ -55,6 +58,7 @@ public class ParallelSolver {
         return papanTerbaik;
     }
 
+    // Buat susunan papan awal acak dengan Fisher-Yates shuffle
     private int[] acakPapan(long seedThread) {
         int[] papan = new int[jumlahTile];
         for (int i = 0; i < jumlahTile; i++) {
@@ -78,6 +82,7 @@ public class ParallelSolver {
         boolean pakaiBerbagi;
         int[][] hasilThread;
 
+        // Siapkan parameter kerja untuk satu worker thread
         AnnealThread(int idThread, int[] papanAwal, int jedaSync, boolean pakaiBerbagi, int[][] hasilThread) {
             this.idThread = idThread;
             this.papanAwal = papanAwal;
@@ -86,6 +91,7 @@ public class ParallelSolver {
             this.hasilThread = hasilThread;
         }
 
+        // Jalankan proses solver pada thread ini dan simpan hasilnya
         @Override
         public void run() {
             if (monitor != null) monitor.mulai(idThread);

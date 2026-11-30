@@ -17,10 +17,12 @@ public class Benchmark {
     private int jumlahTile;
     private QualityChecker pemeriksa = new QualityChecker();
 
+    // Simpan gambar acuan yang akan dipakai untuk uji speedup
     public Benchmark(BufferedImage gambar) {
         this.gambar = gambar;
     }
 
+    // Ukur performa serial vs paralel tahap 1 & 2 di berbagai grid dan simpan CSV
     public void measureSpeedup() {
         try (PrintWriter csvTahap1 = new PrintWriter(FolderOutput.path("benchmark_tahap1.csv"));
              PrintWriter csvTahap2 = new PrintWriter(FolderOutput.path("benchmark_tahap2.csv"))) {
@@ -35,6 +37,7 @@ public class Benchmark {
         }
     }
 
+    // Benchmark waktu dan speedup pembuatan tabel kecocokan (Tahap 1)
     private void ukurTahap1(int grid, PrintWriter csv) {
         PuzzleData data = new TileSplitter(gambar, grid, grid).split();
         EdgeScorer scorer = new EdgeScorer(data);
@@ -66,6 +69,7 @@ public class Benchmark {
         }
     }
 
+    // Benchmark performa dan kualitas solver untuk mode serial maupun paralel (Tahap 2)
     private void ukurTahap2(int grid, PrintWriter csv) {
         PuzzleData data = new TileSplitter(gambar, grid, grid).split();
         EdgeScorer scorer = new EdgeScorer(data);
@@ -82,6 +86,7 @@ public class Benchmark {
         }
     }
 
+    // Jalankan satu konfigurasi thread/berbagi sebanyak jumlahUlang kali dan hitung rata-ratanya
     private void jalankanMode(int grid, String namaMode, int jumlahThread, boolean pakaiBerbagi, PrintWriter csv) {
         long totalWaktu = 0;
         long totalSkor = 0;
@@ -106,6 +111,7 @@ public class Benchmark {
         csv.println(grid + "," + namaMode + "," + jumlahThread + "," + waktuRata + "," + skorRata + "," + persenRata);
     }
 
+    // Konversi durasi nanodetik menjadi milidetik
     private double ms(long nano) {
         return nano / 1000000.0;
     }
