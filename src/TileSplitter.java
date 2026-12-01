@@ -6,12 +6,14 @@ public class TileSplitter {
     private BufferedImage gambar;
     private int baris, kolom, ukuranTile;
 
+    // Siapkan gambar sumber dan jumlah baris serta kolom potongan
     public TileSplitter(BufferedImage gambar, int baris, int kolom) {
         this.gambar = gambar;
         this.baris = baris;
         this.kolom = kolom;
     }
 
+    // Potong gambar menjadi grid tile persegi dan kembalikan sebagai PuzzleData
     public PuzzleData split() {
         ukuranTile = Math.min(gambar.getWidth() / kolom, gambar.getHeight() / baris);
         BufferedImage[] tiles = new BufferedImage[baris * kolom];
@@ -23,6 +25,7 @@ public class TileSplitter {
         return new PuzzleData(tiles, ukuranTile, baris, kolom);
     }
 
+    // Acak indeks posisi semua tile menggunakan seed tertentu
     public int[] shuffle(long seed) {
         int jumlahTile = baris * kolom;
         int[] papan = new int[jumlahTile];

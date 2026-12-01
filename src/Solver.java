@@ -14,6 +14,7 @@ public class Solver {
     private volatile ThreadMonitor monitor;
     private volatile LiveViewer viewer;
 
+    // Siapkan komponen penilai, tabel kandidat, penyusun awal, dan pemoles papan
     public Solver(CompatibilityTable tabel, int baris, int kolom) {
         this.penilai = new PenilaiPapan(tabel, baris, kolom);
         this.tabelKandidat = new TabelKandidat(penilai);
@@ -21,6 +22,7 @@ public class Solver {
         this.pemolesPapan = new PemolesPapan(penilai, tabelKandidat, penyusunBestBuddy);
     }
 
+    // Pasang pemantau statistik thread dan jendela preview LiveViewer
     public void pasangPemantau(ThreadMonitor monitor, LiveViewer viewer) {
         this.monitor = monitor;
         this.viewer = viewer;
@@ -57,6 +59,7 @@ public class Solver {
         return papanTerbaik;
     }
 
+    // Jalankan optimasi Simulated Annealing dengan kalibrasi suhu otomatis dan SharedBest
     private int[] jalankanSimulatedAnnealing(int[] papan, java.util.Random rand, boolean pakaiBerbagi,
                                              int jedaSync, int idThread, ThreadMonitor mon, LiveViewer view) {
         int n = papan.length;
@@ -130,6 +133,7 @@ public class Solver {
         return papanTerbaik;
     }
 
+    // Hitung rata-rata perubahan skor dari tukar acak untuk menentukan skala suhu
     private double kalibrasiRataSelisih(int[] papan, java.util.Random rand, int jumlahUji) {
         int n = papan.length;
         double jumlahSampel = 0;
@@ -142,22 +146,26 @@ public class Solver {
         return Math.max(1.0, jumlahSampel / jumlahUji);
     }
 
+    // Buat array lookup posisi saat ini dari setiap ID tile
     private int[] buatIndeksPosisi(int[] papan) {
         int[] posisiTile = new int[papan.length];
         perbaruiIndeksPosisi(papan, posisiTile);
         return posisiTile;
     }
 
+    // Sinkronkan array lookup posisiTile dengan isi papan terbaru
     private void perbaruiIndeksPosisi(int[] papan, int[] posisiTile) {
         for (int i = 0; i < papan.length; i++) {
             posisiTile[papan[i]] = i;
         }
     }
 
+    // Hitung total biaya ketidakcocokan tepi seluruh papan
     public int hitungSkor(int[] papan) {
         return penilai.hitungSkor(papan);
     }
 
+    // Tukar posisi dua tile pada papan
     public void tukar(int[] papan, int posisiA, int posisiB) {
         penilai.tukar(papan, posisiA, posisiB);
     }

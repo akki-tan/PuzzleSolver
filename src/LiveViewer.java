@@ -39,6 +39,7 @@ public class LiveViewer {
     private int[] jangkarDipilih;
     private int[][] skorJangkar;
 
+    // Siapkan buffer salinan papan dan data jangkar untuk tiap thread
     public LiveViewer(PuzzleData data, int jumlahThread) {
         this.data = data;
         papanSalinan = new int[jumlahThread][];
@@ -93,10 +94,12 @@ public class LiveViewer {
         }
     }
 
+    // Lepaskan tahanan tungguLanjut setelah tombol ditekan atau jendela ditutup
     private synchronized void lepaskanGerbang() {
         if (gerbangLanjut != null) gerbangLanjut.countDown();
     }
 
+    // Catat dimulainya percobaan salah satu tile jangkar pada thread
     public synchronized void mulaiJangkar(int idThread, int ke, int dari) {
         if (ke == 1) {
             Arrays.fill(skorJangkar[idThread], 0);
@@ -107,11 +110,13 @@ public class LiveViewer {
         tahapThread[idThread] = "mencoba jangkar ke-" + ke + " dari " + dari;
     }
 
+    // Simpan skor hasil konstruksi jangkar tertentu
     public synchronized void selesaiJangkar(int idThread, int ke, int skor) {
         if (ke - 1 < skorJangkar[idThread].length) skorJangkar[idThread][ke - 1] = skor;
         tahapThread[idThread] = "jangkar ke-" + ke + " selesai";
     }
 
+    // Tandai nomor jangkar yang dipilih sebagai susunan terbaik
     public synchronized void pilihJangkar(int idThread, int ke) {
         jangkarDipilih[idThread] = ke;
         tahapThread[idThread] = "memilih jangkar ke-" + ke + " (skor terkecil)";
@@ -125,11 +130,13 @@ public class LiveViewer {
         tahapThread[idThread] = "annealing";
     }
 
+    // Perbarui papan dengan nama tahap tertentu lalu beri jeda tampil
     public void update(int idThread, int[] papan, int skor, String tahap) {
         simpanPapan(idThread, papan, skor, tahap);
         tidur(jedaTahap);
     }
 
+    // Salin area terisi kanvas pertumbuhan 2D untuk ditampilkan sementara
     public void updateKanvas(int idThread, int[][] kanvas, int minR, int maxR, int minC, int maxC) {
         int[][] salinan = new int[maxR - minR + 1][maxC - minC + 1];
         for (int r = minR; r <= maxR; r++) {
@@ -141,6 +148,7 @@ public class LiveViewer {
         tidur(jedaKanvas);
     }
 
+    // Simpan salinan papan dan status tahap thread secara thread-safe
     private synchronized void simpanPapan(int idThread, int[] papan, int skor, String tahap) {
         papanSalinan[idThread] = papan.clone();
         kanvasSalinan[idThread] = null;
@@ -148,11 +156,13 @@ public class LiveViewer {
         tahapThread[idThread] = tahap;
     }
 
+    // Simpan salinan kanvas pertumbuhan jangkar secara thread-safe
     private synchronized void simpanKanvas(int idThread, int[][] kanvas) {
         kanvasSalinan[idThread] = kanvas;
         tahapThread[idThread] = "menumbuhkan susunan dari jangkar ke-" + jangkarKe[idThread] + " dari " + jangkarDari[idThread];
     }
 
+    // Beri jeda tidur singkat agar animasi proses mudah dilihat
     private void tidur(int milidetik) {
         if (milidetik <= 0) return;
         try {
@@ -162,14 +172,17 @@ public class LiveViewer {
         }
     }
 
+    // Ambil teks tahap aktif pada thread tertentu
     public synchronized String ambilTahap(int idThread) {
         return tahapThread[idThread] == null ? "menunggu" : tahapThread[idThread];
     }
 
+    // Ambil skor terbaru untuk thread tertentu
     public synchronized int ambilSkor(int idThread) {
         return skorThread[idThread];
     }
 
+    // Susun teks label HTML berisi status thread dan daftar skor jangkarnya
     public synchronized String teksLabel(int t, boolean dipilih) {
         String tanda = dipilih ? "   >>> DIPILIH (skor terkecil)" : "";
         String baris1 = "Thread " + t + " | " + ambilTahap(t) + " | skor: " + skorThread[t] + tanda;
@@ -183,14 +196,17 @@ public class LiveViewer {
         return "<html>" + baris1 + "<br>" + sb + "</html>";
     }
 
+    // Ambil indeks thread yang hasilnya terpilih sebagai solusi akhir
     public synchronized int ambilTerpilih() {
         return terpilih;
     }
 
+    // Ambil teks keterangan mode saat ini
     public synchronized String ambilKeterangan() {
         return keterangan;
     }
 
+    // Cari skor paling rendah di antara seluruh thread
     public synchronized int ambilSkorTerbaik() {
         int terbaik = Integer.MAX_VALUE;
         for (int t = 0; t < papanSalinan.length; t++) {
@@ -199,6 +215,7 @@ public class LiveViewer {
         return terbaik;
     }
 
+    // Buat dan tampilkan jendela GUI Swing beserta timer pembaruan layar
     public void tampilkan() {
         SwingUtilities.invokeLater(() -> {
             int jumlahThread = papanSalinan.length;
@@ -230,6 +247,7 @@ public class LiveViewer {
             jendelaBaru.add(tombol, BorderLayout.SOUTH);
 
             jendelaBaru.addWindowListener(new WindowAdapter() {
+                // Tandai jendela ditutup agar gerbang tunggu tidak menahan program
                 @Override
                 public void windowClosed(WindowEvent e) {
                     ditutup = true;
@@ -256,6 +274,7 @@ public class LiveViewer {
         });
     }
 
+    // Refresh teks status, border pemenang, dan gambar seluruh panel thread
     public void gambarUlang() {
         if (jendela == null) return;
         int terbaik = ambilSkorTerbaik();
@@ -269,6 +288,7 @@ public class LiveViewer {
         }
     }
 
+    // Gambar kanvas pertumbuhan 2D atau papan puzzle 1D milik satu thread ke Graphics
     public void gambarKe(Graphics g, int idThread, int lebar, int tinggi) {
         int[] papan;
         int[][] kanvas;
@@ -309,10 +329,12 @@ public class LiveViewer {
     class PanelPapan extends JPanel {
         int idThread;
 
+        // Simpan ID thread yang ditampilkan oleh panel ini
         PanelPapan(int idThread) {
             this.idThread = idThread;
         }
 
+        // Render gambar papan atau kanvas milik thread saat panel digambar ulang
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);

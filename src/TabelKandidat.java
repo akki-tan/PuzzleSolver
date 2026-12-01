@@ -19,11 +19,13 @@ public class TabelKandidat {
     private double[] keunikanTile;
     private double batasUnik;
 
+    // Bangun indeks top-K kandidat tetangga dan skor keunikan semua tile
     public TabelKandidat(PenilaiPapan penilai) {
         this.penilai = penilai;
         bangunTopKandidat();
     }
 
+    // Isi daftar top-8 kandidat per arah untuk seluruh tile lalu tentukan batas unik
     private void bangunTopKandidat() {
         int[][] kanan = penilai.getKanan();
         int[][] bawah = penilai.getBawah();
@@ -58,6 +60,7 @@ public class TabelKandidat {
         batasUnik = semuaUnik[Math.max(0, n / 4 - 1)];
     }
 
+    // Cari top-8 tile terbaik di satu arah lalu kembalikan rasio keunikannya
     private double isiTop(int t, int[][] tabel, boolean barisTetap, int[] tujuan, int[] secondOut) {
         int n = tabel.length;
         int[] bestSkor = new int[kMax];
@@ -134,38 +137,47 @@ public class TabelKandidat {
         return posisiTile[kandidatTile];
     }
 
+    // Ambil jumlah maksimal kandidat terbaik yang disimpan (maks 8)
     public int getKMax() {
         return kMax;
     }
 
+    // Ambil daftar top kandidat untuk tetangga sebelah kanan
     public int[][] getTopKanan() {
         return topKanan;
     }
 
+    // Ambil daftar top kandidat untuk tetangga sebelah kiri
     public int[][] getTopKiri() {
         return topKiri;
     }
 
+    // Ambil daftar top kandidat untuk tetangga sebelah bawah
     public int[][] getTopBawah() {
         return topBawah;
     }
 
+    // Ambil daftar top kandidat untuk tetangga sebelah atas
     public int[][] getTopAtas() {
         return topAtas;
     }
 
+    // Ambil skor terbaik kedua arah kanan tiap tile (untuk normalisasi)
     public int[] getSecondKanan() {
         return secondKanan;
     }
 
+    // Ambil skor terbaik kedua arah kiri tiap tile (untuk normalisasi)
     public int[] getSecondKiri() {
         return secondKiri;
     }
 
+    // Ambil skor terbaik kedua arah bawah tiap tile (untuk normalisasi)
     public int[] getSecondBawah() {
         return secondBawah;
     }
 
+    // Ambil skor terbaik kedua arah atas tiap tile (untuk normalisasi)
     public int[] getSecondAtas() {
         return secondAtas;
     }

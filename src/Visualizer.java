@@ -7,6 +7,7 @@ import javax.imageio.ImageIO;
 
 public class Visualizer {
 
+    // Susun potongan tile sesuai papan lalu simpan menjadi file gambar
     public void saveImage(int[] papan, PuzzleData data, String namaFile) {
         if (papan == null || data == null) {
             return;

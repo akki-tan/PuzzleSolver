@@ -10,6 +10,7 @@ public class PenilaiPapan {
     private final int baris;
     private final int kolom;
 
+    // Simpan referensi tabel kecocokan tepi dan ukuran grid papan
     public PenilaiPapan(CompatibilityTable tabel, int baris, int kolom) {
         this.kanan = tabel.getKanan();
         this.bawah = tabel.getBawah();
@@ -17,18 +18,22 @@ public class PenilaiPapan {
         this.kolom = kolom;
     }
 
+    // Ambil matriks skor tepi kanan-kiri antar tile
     public int[][] getKanan() {
         return kanan;
     }
 
+    // Ambil matriks skor tepi bawah-atas antar tile
     public int[][] getBawah() {
         return bawah;
     }
 
+    // Ambil jumlah baris grid puzzle
     public int getBaris() {
         return baris;
     }
 
+    // Ambil jumlah kolom grid puzzle
     public int getKolom() {
         return kolom;
     }
@@ -59,6 +64,7 @@ public class PenilaiPapan {
         return sesudah - sebelum;
     }
 
+    // Hitung jumlah biaya tepi yang terhubung ke posisiA dan posisiB
     private int skorTetangga(int[] papan, int posisiA, int posisiB) {
         int total = 0;
 
